@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>WorkflowPad | Documentation Workspace Concept</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#1e1e1e;--panel:#2b2b2b;--text:#f3f3f3;--border:#4a4a4a;--input:#333333;--accent:#0078d4;--danger:#d13438;--success:#107c10;--muted:#a8a8a8}
+body.light{--bg:#f4f4f4;--panel:#ffffff;--text:#222222;--border:#cfcfcf;--input:#ffffff;--muted:#666666}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+.container{padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px}
+.top{display:flex;justify-content:flex-end;gap:8px;align-items:flex-start}
+.menu{position:relative}
+.menu-panel{
+  display:none;
+  position:absolute;
+  right:0;
+  top:calc(100% + 6px);
+  min-width:260px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:10px;
+  z-index:1000;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+.menu.open .menu-panel{display:block}
+h3{margin:0 0 10px 0}
+button{cursor:pointer;border:none;border-radius:6px}
+.theme-btn{padding:8px 12px;background:var(--panel);border:1px solid var(--border);color:var(--text)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+input[type=text],textarea{width:100%;padding:8px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:4px;font-size:14px}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+textarea{min-height:180px;resize:vertical}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.chip{padding:7px 9px;border-radius:4px;border:1px solid var(--border);background:var(--input);color:var(--text);text-align:left;min-height:34px}
+.chip:hover{border-color:var(--accent)}
+.chip.active{background:rgba(0,120,212,.28);border-color:var(--accent);color:var(--text)}
+.chip[data-tip]{position:relative}
+.chip[data-tip]:hover::after{
+  content:attr(data-tip);
+  position:absolute;
+  left:0;
+  top:calc(100% + 6px);
+  width:280px;
+  background:#111;
+  color:#fff;
+  padding:8px;
+  border-radius:6px;
+  white-space:pre-wrap;
+  text-align:left;
+  z-index:999;
+  font-size:12px;
+  line-height:1.35;
+}
+.findings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.group{border:1px solid var(--border);border-radius:6px;padding:10px}.group h4{margin:0 0 8px 0}
+details summary{cursor:pointer;font-weight:bold}
+.hashtag-group{margin-top:12px}
+.hashtag-group-title{font-weight:bold;margin-bottom:6px}
+.hashtag-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px}
+.tag-row{display:grid;grid-template-columns:18px auto 18px 1fr;align-items:center;gap:6px}
+.tag-row input{margin:0}
+.tag-row label{white-space:nowrap;text-align:left}
+.info{width:15px;height:15px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;position:relative;cursor:help}
+.info:hover::after{content:attr(data-tip);position:absolute;left:20px;top:-5px;width:280px;background:#111;color:#fff;padding:8px;border-radius:6px;white-space:pre-wrap;z-index:999;font-size:12px;line-height:1.35}
+.button-row{display:flex;gap:10px;margin-top:8px}
+.copy-btn{flex:3;background:var(--accent);color:#fff;padding:10px;font-size:15px}
+.clear-btn{flex:1;background:var(--danger);color:#fff;padding:10px;font-size:15px}
+.toast{position:fixed;top:15px;right:15px;background:var(--success);color:#fff;padding:10px 14px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1}
+.small-note{color:var(--muted);font-size:12px;margin-top:6px}
+
+
+
+html, body {
+  width: 100%;
+  min-width: 300px;
+  overflow-x: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 8px;
+  gap: 8px;
+}
+
+.card {
+  padding: 10px;
+  border-radius: 7px;
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 1.2;
+  margin: 0 0 8px 0;
+}
+
+.top {
+  gap: 6px;
+  padding: 0;
+}
+
+.theme-btn {
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.menu-panel {
+  min-width: 220px;
+  font-size: 12px;
+}
+
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+input[type=text],
+textarea {
+  font-size: 12.5px;
+  padding: 7px;
+}
+
+input[type=text] {
+  min-height: 32px;
+}
+
+.small-note {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.chips {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chip {
+  font-size: 12px;
+  padding: 6px 7px;
+  min-height: 32px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.findings-grid {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.group {
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.group summary {
+  font-size: 13px;
+}
+
+.hashtag-group {
+  margin-top: 8px;
+}
+
+.hashtag-group-title {
+  font-size: 13px;
+}
+
+.hashtag-grid {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.tag-row {
+  grid-template-columns: 16px auto 18px 1fr;
+  gap: 5px;
+  font-size: 12.5px;
+}
+
+.info:hover::after,
+.chip[data-tip]:hover::after {
+  width: min(260px, 85vw);
+  font-size: 12px;
+}
+
+textarea {
+  min-height: 155px;
+  height: 180px;
+}
+
+.button-row {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.copy-btn,
+.clear-btn {
+  padding: 9px;
+  font-size: 13px;
+}
+
+@media (max-width: 340px) {
+  .form-grid,
+  .chips {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    padding: 6px;
+  }
+
+  .card {
+    padding: 8px;
+  }
+}
+
+
+
+
+:root{
+  --text:#ffffff;
+  --muted:#cfcfcf;
+  --border:#5c5c5c;
+  --input:#363636;
+}
+
+body.light{
+  --text:#111111;
+  --muted:#444444;
+  --border:#b8b8b8;
+  --input:#ffffff;
+}
+
+body{
+  font-size:14px;
+  font-weight:500;
+  line-height:1.35;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+h3{
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+
+input[type=text],
+textarea{
+  font-size:13.5px;
+  font-weight:500;
+  line-height:1.35;
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:var(--muted);
+  opacity:1;
+}
+
+.theme-btn{
+  font-size:13px;
+  font-weight:600;
+}
+
+.chip{
+  font-size:13.5px;
+  font-weight:650;
+  line-height:1.25;
+  min-height:36px;
+}
+
+.group summary,
+details summary{
+  font-size:14px;
+  font-weight:700;
+}
+
+.tag-row{
+  font-size:13.5px;
+  font-weight:600;
+}
+
+.hashtag-group-title{
+  font-size:14px;
+  font-weight:700;
+}
+
+.small-note{
+  font-size:12px;
+  font-weight:500;
+  color:var(--muted);
+}
+
+.copy-btn,
+.clear-btn{
+  font-size:14px;
+  font-weight:700;
+}
+
+.info{
+  font-weight:700;
+}
+
+.info:hover::after,
+.chip[data-tip]:hover::after{
+  font-size:13px;
+  line-height:1.45;
+  font-weight:500;
+}
+
+
+
+
+.findings-card h3{
+  margin-bottom:8px;
+}
+
+.findings-search-row{
+  display:flex;
+  gap:6px;
+  margin-bottom:8px;
+}
+
+.findings-search-row input{
+  flex:1;
+  min-width:0;
+}
+
+.search-clear-btn{
+  padding:7px 9px;
+  min-height:32px;
+  background:var(--input);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-size:12px;
+  font-weight:700;
+  border-radius:4px;
+}
+
+.search-clear-btn:hover{
+  border-color:var(--accent);
+}
+
+.group{
+  border-left:5px solid var(--category-accent,var(--border)) !important;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.055), transparent 45%),
+    var(--panel);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.group summary{
+  padding:5px 6px 7px 6px;
+  margin:-3px -3px 8px -3px;
+  border-bottom:1px solid var(--border);
+  color:var(--text);
+  letter-spacing:.01em;
+}
+
+.group summary::marker{
+  color:var(--category-accent,var(--accent));
+}
+
+.chip.active{
+  background:rgba(0,120,212,.34);
+  border-color:var(--accent);
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+
+
+:root{color-scheme:dark;--bg:#0c1520;--panel:#142334;--text:#eef5fc;--muted:#bdcddd;--border:#3d566d;--input:#0c1c2a;--accent:#62c5b6;--surface-raised:#1b3044;--action:#176d68;--danger:#a63345;--success:#177044;--panel-edge:#35536d;--active-bg:#204843}
+body.light{color-scheme:light;--bg:#edf3f7;--panel:#fbfdff;--text:#193043;--muted:#435d72;--border:#a5baca;--input:#fff;--accent:#08776d;--surface-raised:#e6f0f6;--action:#176d68;--panel-edge:#9eb9cd;--active-bg:#d6eee9}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-weight:500;line-height:1.35} .container{gap:8px;padding:9px;max-width:430px}
+.brand-header{display:flex;align-items:center;gap:9px;padding:9px 7px 11px;border-bottom:1px solid var(--panel-edge);background:linear-gradient(110deg,var(--panel),var(--bg));border-radius:8px 8px 0 0}.brand-mark{width:34px;height:34px;flex:none;color:var(--accent)}.brand-copy{min-width:0;flex:1}.brand-name{font-size:24px;letter-spacing:-.045em;line-height:1.1;font-weight:750}.brand-tagline{font-size:11px;color:var(--muted);margin-top:3px}.build-label{font-size:9px;letter-spacing:.06em;color:var(--accent);align-self:flex-start;margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--panel-edge);border-radius:8px;padding:10px;box-shadow:0 2px 8px #030b151a}h3{display:flex;align-items:center;gap:7px;font-size:16px;margin-bottom:9px}.section-icon{width:18px;height:18px;flex:none;color:var(--accent)}.theme-btn,.search-clear-btn{background:var(--surface-raised);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600}.menu-panel{border-color:var(--panel-edge)}input[type=text],textarea{background:var(--input);border-color:var(--border);border-radius:5px;font-size:13px;color:var(--text)}input[type=checkbox]{accent-color:var(--accent)}.include-option{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--muted)}.chip{background:var(--surface-raised);border-color:var(--border);border-radius:6px;min-height:34px;font-size:13px;font-weight:620}.chip:hover,.theme-btn:hover,.search-clear-btn:hover{border-color:var(--accent);background:var(--active-bg)}.chip.active{background:var(--active-bg);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}.group{border:1px solid var(--border);border-left:4px solid var(--category-accent,var(--accent))!important;background:var(--input);border-radius:6px;padding:7px 8px;box-shadow:none}.group summary{margin:0;padding:3px 1px;border:0;font-size:13.5px}.group[open] summary{border-bottom:1px solid var(--border);padding-bottom:7px}.group summary::marker{color:var(--category-accent,var(--accent))}.hashtag-group-title{color:var(--accent)}.copy-btn{background:var(--action);color:white}.clear-btn{background:var(--danger);color:white}.info{background:var(--action);color:white}.chip[data-tip]:hover::after,.info:hover::after{background:var(--input);color:var(--text);border:1px solid var(--panel-edge);width:min(220px,65vw);box-shadow:0 5px 14px #0005}.info:hover::after{left:auto;right:0;top:calc(100% + 5px)}.chips .chip:nth-child(even):hover::after{left:auto;right:0}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.small-note{color:var(--muted);font-size:11.5px}.toast{z-index:1200}.tag-row{grid-template-columns:16px auto 18px 1fr}
+@media(max-width:340px){.container{padding:6px;gap:7px}.card{padding:8px}.brand-name{font-size:21px}.brand-mark{width:29px;height:29px}.brand-tagline{font-size:10px}.chips .chip:nth-child(even):hover::after{left:0;right:auto}}
+
+</style>
+</head>
+<body>
+<div class="container">
+<header class="brand-header"><svg viewBox="0 0 36 36" class="brand-mark" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8" fill="none" stroke="currentColor"/><path d="M10 10h16M10 18h16M10 26h10M6 10h.1M6 18h.1M6 26h.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div class="brand-copy"><div class="brand-name">WorkflowPad</div><div class="brand-tagline">Repeat less. Document better.</div></div><span class="build-label">CONCEPT</span></header>
+<div class="top">
+  <div id="hotkeyMenu" class="menu">
+    <button id="hotkeyMenuBtn" class="theme-btn" type="button">Hotkeys</button>
+    <div id="hotkeys" class="menu-panel small-note"></div>
+  </div>
+  <button id="themeBtn" class="theme-btn" type="button">Light Mode</button>
+</div>
+<div class="card"><h3><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8 M8 17h8"/></svg>Task Details</h3><div id="taskFields" class="form-grid"></div><label class="include-option"><input id="includeTaskInfo" type="checkbox"> Include task details and tags in copy</label></div>
+<div class="card"><h3><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>Most Used</h3><div id="favorites" class="chips"></div><div id="favoritesHint" class="small-note"></div></div>
+<div class="card findings-card">
+  <h3><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Reusable Phrases</h3>
+  <div class="findings-search-row">
+    <input id="search" type="text" placeholder="Search phrases..." />
+    <button id="clearSearchBtn" class="search-clear-btn" type="button" aria-label="Clear phrase search">Clear</button>
+  </div>
+  <details id="findingsDetails">
+    <summary>Show / hide phrases</summary>
+    <div id="findings" class="findings-grid"></div>
+  </details>
+</div>
+<div class="card"><details><summary>Hashtags (<span id="tagCount">0</span> selected)</summary><div id="hashtags"></div></details></div>
+<div class="card"><h3><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg>Notes</h3><textarea id="notes" placeholder="Type notes here..."></textarea><div class="button-row"><button id="copyBtn" class="copy-btn" type="button">Copy</button><button id="clearBtn" class="clear-btn" type="button">Clear</button></div></div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+// Edit this example configuration to adapt the workspace to a different process.
+const CONFIG={
+  "theme": {
+    "default": "dark"
+  },
+  "taskFields": [
+    "Reference ID",
+    "Task name",
+    "Category",
+    "Date",
+    "Contact",
+    "Source"
+  ],
+  "starterFavorites": [
+    "Common occurrence",
+    "Details confirmed",
+    "In progress",
+    "Observation recorded",
+    "Follow-up scheduled",
+    "Completed"
+  ],
+  "maxFavorites": 6,
+  "categoryAccents": {
+    "General": "#7c3aed",
+    "Information": "#2563eb",
+    "Observations": "#0891b2",
+    "Progress": "#16a34a",
+    "Quality": "#f59e0b",
+    "Follow-up": "#a855f7"
+  },
+  "hotkeys": [
+    {
+      "key": "Alt+1",
+      "type": "blurb",
+      "value": "Common occurrence"
+    },
+    {
+      "key": "Alt+2",
+      "type": "blurb",
+      "value": "Details confirmed"
+    },
+    {
+      "key": "Alt+3",
+      "type": "blurb",
+      "value": "In progress"
+    },
+    {
+      "key": "Alt+4",
+      "type": "blurb",
+      "value": "Observation recorded"
+    },
+    {
+      "key": "Alt+C",
+      "type": "action",
+      "value": "copy"
+    },
+    {
+      "key": "Alt+X",
+      "type": "action",
+      "value": "clear"
+    }
+  ],
+  "blurbs": [
+    {
+      "category": "General",
+      "items": [
+        "Common occurrence",
+        "Infrequent occurrence",
+        "New item",
+        "Previously documented",
+        "Recurring pattern",
+        "Routine request",
+        "Unusual occurrence"
+      ]
+    },
+    {
+      "category": "Information",
+      "items": [
+        "Additional information requested",
+        "Background provided",
+        "Details confirmed",
+        "Details missing",
+        "Information received",
+        "Reference available",
+        "Source recorded"
+      ]
+    },
+    {
+      "category": "Observations",
+      "items": [
+        "Change noted",
+        "Consistent with previous record",
+        "Difference noted",
+        "No change observed",
+        "Observation recorded",
+        "Pattern observed",
+        "Related item identified"
+      ]
+    },
+    {
+      "category": "Progress",
+      "items": [
+        "Awaiting response",
+        "Completed",
+        "In progress",
+        "Not started",
+        "On hold",
+        "Ready for review",
+        "Work resumed"
+      ]
+    },
+    {
+      "category": "Quality",
+      "items": [
+        "Checked for accuracy",
+        "Correction made",
+        "Duplicate entry",
+        "Formatting updated",
+        "Review requested",
+        "Revision needed",
+        "Verified against reference"
+      ]
+    },
+    {
+      "category": "Follow-up",
+      "items": [
+        "Action requested",
+        "Contact made",
+        "Follow-up scheduled",
+        "Reminder set",
+        "Response received",
+        "Update required",
+        "Waiting for input"
+      ]
+    }
+  ],
+  "blurbTips": {
+    "Common occurrence": "More information about this can be added to this tool tip",
+    "Infrequent occurrence": "More information about this can be added to this tool tip",
+    "New item": "More information about this can be added to this tool tip",
+    "Previously documented": "More information about this can be added to this tool tip",
+    "Recurring pattern": "More information about this can be added to this tool tip",
+    "Routine request": "More information about this can be added to this tool tip",
+    "Unusual occurrence": "More information about this can be added to this tool tip",
+    "Additional information requested": "More information about this can be added to this tool tip",
+    "Background provided": "More information about this can be added to this tool tip",
+    "Details confirmed": "More information about this can be added to this tool tip",
+    "Details missing": "More information about this can be added to this tool tip",
+    "Information received": "More information about this can be added to this tool tip",
+    "Reference available": "More information about this can be added to this tool tip",
+    "Source recorded": "More information about this can be added to this tool tip",
+    "Change noted": "More information about this can be added to this tool tip",
+    "Consistent with previous record": "More information about this can be added to this tool tip",
+    "Difference noted": "More information about this can be added to this tool tip",
+    "No change observed": "More information about this can be added to this tool tip",
+    "Observation recorded": "More information about this can be added to this tool tip",
+    "Pattern observed": "More information about this can be added to this tool tip",
+    "Related item identified": "More information about this can be added to this tool tip",
+    "Awaiting response": "More information about this can be added to this tool tip",
+    "Completed": "More information about this can be added to this tool tip",
+    "In progress": "More information about this can be added to this tool tip",
+    "Not started": "More information about this can be added to this tool tip",
+    "On hold": "More information about this can be added to this tool tip",
+    "Ready for review": "More information about this can be added to this tool tip",
+    "Work resumed": "More information about this can be added to this tool tip",
+    "Checked for accuracy": "More information about this can be added to this tool tip",
+    "Correction made": "More information about this can be added to this tool tip",
+    "Duplicate entry": "More information about this can be added to this tool tip",
+    "Formatting updated": "More information about this can be added to this tool tip",
+    "Review requested": "More information about this can be added to this tool tip",
+    "Revision needed": "More information about this can be added to this tool tip",
+    "Verified against reference": "More information about this can be added to this tool tip",
+    "Action requested": "More information about this can be added to this tool tip",
+    "Contact made": "More information about this can be added to this tool tip",
+    "Follow-up scheduled": "More information about this can be added to this tool tip",
+    "Reminder set": "More information about this can be added to this tool tip",
+    "Response received": "More information about this can be added to this tool tip",
+    "Update required": "More information about this can be added to this tool tip",
+    "Waiting for input": "More information about this can be added to this tool tip"
+  },
+  "hashtags": [
+    {
+      "group": "Frequency",
+      "items": [
+        {
+          "id": "common",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "rare",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "recurring",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "new",
+          "tip": "More information about this can be added to this tool tip"
+        }
+      ]
+    },
+    {
+      "group": "Information",
+      "items": [
+        {
+          "id": "moreinfoneeded",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "reference",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "updated",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "documented",
+          "tip": "More information about this can be added to this tool tip"
+        }
+      ]
+    },
+    {
+      "group": "Progress",
+      "items": [
+        {
+          "id": "inprogress",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "completed",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "pending",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "onhold",
+          "tip": "More information about this can be added to this tool tip"
+        }
+      ]
+    },
+    {
+      "group": "Follow-up",
+      "items": [
+        {
+          "id": "followup",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "review",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "reminder",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "response",
+          "tip": "More information about this can be added to this tool tip"
+        }
+      ]
+    },
+    {
+      "group": "Organization",
+      "items": [
+        {
+          "id": "routine",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "duplicate",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "note",
+          "tip": "More information about this can be added to this tool tip"
+        },
+        {
+          "id": "actionitem",
+          "tip": "More information about this can be added to this tool tip"
+        }
+      ]
+    }
+  ]
+};
+function safeStorageGet(key,fallback){
+try{
+const value=localStorage.getItem(key);
+return value===null?fallback:value;
+}catch(error){
+return fallback;
+}
+}
+function safeStorageSet(key,value){
+try{
+localStorage.setItem(key,value);
+}catch(error){
+
+}
+}
+function safeJsonObject(key){
+try{
+const parsed=JSON.parse(safeStorageGet(key,"{}"));
+return parsed&&typeof parsed==="object"&&!Array.isArray(parsed)?parsed:{};
+}catch(error){
+safeStorageSet(key,"{}");
+return {};
+}
+}
+const state={selectedBlurbs:new Set(),usage:safeJsonObject("workflowpad.concept.phraseUsage")};
+function fieldId(label){return "field_"+label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
+function saveUsage(){safeStorageSet("workflowpad.concept.phraseUsage",JSON.stringify(state.usage))}
+function showToast(message){const toast=document.getElementById("toast");toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
+function renderCaseFields(){const container=document.getElementById("taskFields");container.innerHTML="";CONFIG.taskFields.forEach(label=>{const input=document.createElement("input");input.type="text";input.id=fieldId(label);input.placeholder=label;container.appendChild(input)})}
+function allBlurbItems(){return [...new Set(CONFIG.blurbs.flatMap(group=>group.items))]}
+function getFavorites(){const used=Object.entries(state.usage).filter(([name])=>allBlurbItems().includes(name)).sort((a,b)=>b[1]-a[1]).map(([name])=>name);return [...new Set([...used,...CONFIG.starterFavorites])].slice(0,CONFIG.maxFavorites)}
+function renderFavorites(){const container=document.getElementById("favorites");const hint=document.getElementById("favoritesHint");container.innerHTML="";const favorites=getFavorites();hint.textContent=favorites.length?"Most Used updates based on your selections.":"Frequently selected phrases appear here.";favorites.forEach(text=>{const button=document.createElement("button");button.type="button";button.className="chip"+(state.selectedBlurbs.has(text)?" active":"");button.textContent=text;if(CONFIG.blurbTips&&CONFIG.blurbTips[text])button.dataset.tip=CONFIG.blurbTips[text];button.addEventListener("click",()=>toggleBlurb(text));container.appendChild(button)})}
+function renderFindings(expandMatches=false){
+const query=document.getElementById("search").value.trim().toLowerCase();
+const container=document.getElementById("findings");
+const openCategories=new Set([...container.querySelectorAll("details[open]")].map(el=>el.dataset.category));
+container.innerHTML="";
+CONFIG.blurbs.forEach(group=>{
+const matchingItems=group.items.filter(text=>text.toLowerCase().includes(query));
+if(!matchingItems.length)return;
+const groupDiv=document.createElement("details");
+groupDiv.className="group";
+const accent=CONFIG.categoryAccents&&CONFIG.categoryAccents[group.category];
+if(accent)groupDiv.style.setProperty("--category-accent",accent);
+groupDiv.dataset.category=group.category;
+groupDiv.open=expandMatches||openCategories.has(group.category);
+const title=document.createElement("summary");
+title.textContent=group.category+" ("+matchingItems.length+")";
+groupDiv.appendChild(title);
+const chips=document.createElement("div");
+chips.className="chips";
+chips.style.marginTop="8px";
+matchingItems.forEach(text=>{
+const button=document.createElement("button");
+button.type="button";
+button.className="chip"+(state.selectedBlurbs.has(text)?" active":"");
+button.textContent=text;
+if(CONFIG.blurbTips&&CONFIG.blurbTips[text])button.dataset.tip=CONFIG.blurbTips[text];
+button.addEventListener("click",()=>toggleBlurb(text));
+chips.appendChild(button)
+});
+groupDiv.appendChild(chips);
+container.appendChild(groupDiv)
+})
+}
+function toggleBlurb(text){const notes=document.getElementById("notes");if(state.selectedBlurbs.has(text)){state.selectedBlurbs.delete(text);notes.value=notes.value.split("\n").filter(line=>line.trim()!==text).join("\n")}else{state.selectedBlurbs.add(text);state.usage[text]=(state.usage[text]||0)+1;saveUsage();if(notes.value.trim())notes.value+="\n";notes.value+=text}renderFavorites();renderFindings()}
+function renderHashtags(){const container=document.getElementById("hashtags");container.innerHTML="";CONFIG.hashtags.forEach(group=>{const groupDiv=document.createElement("div");groupDiv.className="hashtag-group";const title=document.createElement("div");title.className="hashtag-group-title";title.textContent=group.group;groupDiv.appendChild(title);const grid=document.createElement("div");grid.className="hashtag-grid";group.items.forEach(tag=>{const row=document.createElement("div");row.className="tag-row";const input=document.createElement("input");input.type="checkbox";input.id="tag_"+tag.id;input.dataset.tagId=tag.id;input.addEventListener("change",tagChanged);const label=document.createElement("label");label.htmlFor=input.id;label.textContent="#"+tag.id;const info=document.createElement("span");info.className="info";info.textContent="i";info.dataset.tip=tag.tip||"";row.appendChild(input);row.appendChild(label);row.appendChild(info);grid.appendChild(row)});groupDiv.appendChild(grid);container.appendChild(groupDiv)})}
+function getTagConfig(id){for(const group of CONFIG.hashtags){const found=group.items.find(tag=>tag.id===id);if(found)return found}return null}
+function checkboxForTag(id){return document.querySelector(`input[data-tag-id="${id}"]`)}
+function tagChanged(){const checked=[...document.querySelectorAll("#hashtags input[type=checkbox]:checked")];checked.forEach(box=>{const config=getTagConfig(box.dataset.tagId);if(config&&Array.isArray(config.auto)){config.auto.forEach(autoId=>{const autoBox=checkboxForTag(autoId);if(autoBox)autoBox.checked=true})}});document.getElementById("tagCount").textContent=document.querySelectorAll("#hashtags input[type=checkbox]:checked").length}
+async function copyAll(){tagChanged();if(!document.getElementById("includeTaskInfo").checked){try{await navigator.clipboard.writeText(document.getElementById("notes").value.trim());showToast("Copied")}catch{showToast("Clipboard failed")}return}const output=[];CONFIG.taskFields.forEach(label=>{const input=document.getElementById(fieldId(label));if(input&&input.value.trim())output.push(`${label}: ${input.value.trim()}`)});const selectedTags=[...document.querySelectorAll("#hashtags input[type=checkbox]:checked")].map(box=>"#"+box.dataset.tagId);if(selectedTags.length){output.push("");output.push(selectedTags.join(" "))}const notes=document.getElementById("notes").value.trim();if(notes){output.push("");output.push(notes)}try{await navigator.clipboard.writeText(output.join("\n"));showToast("Copied")}catch{showToast("Clipboard failed")}}
+function collapseAllSections(){document.querySelectorAll("details").forEach(section=>{section.open=false})}
+function clearAll(){document.getElementById("includeTaskInfo").checked=false;CONFIG.taskFields.forEach(label=>{const input=document.getElementById(fieldId(label));if(input)input.value=""});document.querySelectorAll("#hashtags input[type=checkbox]").forEach(box=>box.checked=false);document.getElementById("notes").value="";document.getElementById("search").value="";state.selectedBlurbs.clear();renderFavorites();renderFindings();tagChanged();collapseAllSections();showToast("Cleared")}
+
+function renderHotkeys(){const container=document.getElementById("hotkeys");if(!container)return;container.innerHTML=CONFIG.hotkeys.map(h=>h.key+" = "+h.value).join("<br>")}
+function normalizeHotkey(event){const parts=[];if(event.altKey)parts.push("Alt");if(event.ctrlKey)parts.push("Ctrl");if(event.shiftKey)parts.push("Shift");let key=event.key.length===1?event.key.toUpperCase():event.key;parts.push(key);return parts.join("+")}
+function setupHotkeys(){document.addEventListener("keydown",(event)=>{const combo=normalizeHotkey(event);const match=CONFIG.hotkeys.find(h=>h.key.toUpperCase()===combo.toUpperCase());if(!match)return;event.preventDefault();if(match.type==="blurb")toggleBlurb(match.value);if(match.type==="action"&&match.value==="copy")copyAll();if(match.type==="action"&&match.value==="clear")clearAll()})}
+
+function setupHotkeyMenu(){
+  const menu=document.getElementById("hotkeyMenu");
+  const btn=document.getElementById("hotkeyMenuBtn");
+  if(!menu||!btn)return;
+  btn.addEventListener("click",(event)=>{
+    event.stopPropagation();
+    menu.classList.toggle("open");
+  });
+  document.addEventListener("click",(event)=>{
+    if(!menu.contains(event.target))menu.classList.remove("open");
+  });
+}
+function setupTheme(){const saved=safeStorageGet("workflowpad.concept.theme",CONFIG.theme.default);if(saved==="light")document.body.classList.add("light");const themeBtn=document.getElementById("themeBtn");function updateButton(){themeBtn.textContent=document.body.classList.contains("light")?"Dark Mode":"Light Mode"}themeBtn.addEventListener("click",()=>{document.body.classList.toggle("light");safeStorageSet("workflowpad.concept.theme",document.body.classList.contains("light")?"light":"dark");updateButton()});updateButton()}
+function init(){setupTheme();renderCaseFields();renderFavorites();renderFindings();renderHashtags();renderHotkeys();setupHotkeys();setupHotkeyMenu();tagChanged();document.getElementById("search").addEventListener("input",()=>{const details=document.getElementById("findingsDetails");if(document.getElementById("search").value.trim()&&details)details.open=true;renderFindings(true)});document.getElementById("clearSearchBtn").addEventListener("click",()=>{document.getElementById("search").value="";const details=document.getElementById("findingsDetails");if(details)details.open=true;renderFindings(true)});document.getElementById("copyBtn").addEventListener("click",copyAll);document.getElementById("clearBtn").addEventListener("click",clearAll)}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
