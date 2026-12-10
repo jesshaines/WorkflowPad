@@ -382,6 +382,18 @@ body{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-weight:500;line-heig
 .card{background:var(--panel);border:1px solid var(--panel-edge);border-radius:8px;padding:10px;box-shadow:0 2px 8px #030b151a}h3{display:flex;align-items:center;gap:7px;font-size:16px;margin-bottom:9px}.section-icon{width:18px;height:18px;flex:none;color:var(--accent)}.theme-btn,.search-clear-btn{background:var(--surface-raised);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600}.menu-panel{border-color:var(--panel-edge)}input[type=text],textarea{background:var(--input);border-color:var(--border);border-radius:5px;font-size:13px;color:var(--text)}input[type=checkbox]{accent-color:var(--accent)}.include-option{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--muted)}.chip{background:var(--surface-raised);border-color:var(--border);border-radius:6px;min-height:34px;font-size:13px;font-weight:620}.chip:hover,.theme-btn:hover,.search-clear-btn:hover{border-color:var(--accent);background:var(--active-bg)}.chip.active{background:var(--active-bg);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}.group{border:1px solid var(--border);border-left:4px solid var(--category-accent,var(--accent))!important;background:var(--input);border-radius:6px;padding:7px 8px;box-shadow:none}.group summary{margin:0;padding:3px 1px;border:0;font-size:13.5px}.group[open] summary{border-bottom:1px solid var(--border);padding-bottom:7px}.group summary::marker{color:var(--category-accent,var(--accent))}.hashtag-group-title{color:var(--accent)}.copy-btn{background:var(--action);color:white}.clear-btn{background:var(--danger);color:white}.info{background:var(--action);color:white}.chip[data-tip]:hover::after,.info:hover::after{background:var(--input);color:var(--text);border:1px solid var(--panel-edge);width:min(220px,65vw);box-shadow:0 5px 14px #0005}.info:hover::after{left:auto;right:0;top:calc(100% + 5px)}.chips .chip:nth-child(even):hover::after{left:auto;right:0}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.small-note{color:var(--muted);font-size:11.5px}.toast{z-index:1200}.tag-row{grid-template-columns:16px auto 18px 1fr}
 @media(max-width:340px){.container{padding:6px;gap:7px}.card{padding:8px}.brand-name{font-size:21px}.brand-mark{width:29px;height:29px}.brand-tagline{font-size:10px}.chips .chip:nth-child(even):hover::after{left:0;right:auto}}
 
+
+body.floating-view .brand-header{display:none}
+.smart-panel{margin-top:10px;border-top:1px solid var(--panel-edge);padding-top:9px}
+.smart-panel summary{color:var(--accent)}
+.smart-panel p,.smart-suggestion p{margin:6px 0;font-size:12px;color:var(--muted)}
+.smart-form{display:grid;gap:6px;margin-top:8px}
+.smart-form select{width:100%;padding:7px;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:5px;font:inherit}
+.smart-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.smart-list{display:grid;gap:5px;margin-top:8px}
+.smart-list>div{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;font-size:12px}
+.smart-suggestion{margin-top:8px;padding:9px;border:1px solid var(--accent);border-radius:6px;background:var(--input);overflow-wrap:anywhere}
+.smart-suggestion[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -408,7 +420,9 @@ body{font-family:"Segoe UI",system-ui,Arial,sans-serif;font-weight:500;line-heig
   </details>
 </div>
 <div class="card"><details><summary>Hashtags (<span id="tagCount">0</span> selected)</summary><div id="hashtags"></div></details></div>
-<div class="card"><h3><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg>Notes</h3><textarea id="notes" placeholder="Type notes here..."></textarea><div class="button-row"><button id="copyBtn" class="copy-btn" type="button">Copy</button><button id="clearBtn" class="clear-btn" type="button">Clear</button></div></div>
+<div class="card"><h3><svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/></svg>Notes</h3><textarea id="notes" placeholder="Type notes here..."></textarea><div id="smartSuggestion" class="smart-suggestion" hidden><strong id="smartCandidate"></strong><p>You've typed this phrase in at least five separate copied tasks this session. Add it to your reusable phrases?</p><div class="smart-actions"><button class="theme-btn" id="smartAccept" type="button">Add to phrases</button><button class="theme-btn" id="smartLater" type="button">Not now</button><button class="theme-btn" id="smartIgnore" type="button">Ignore this session</button></div></div>
+<details id="smartPanel" class="smart-panel"><summary>Smart Phrases</summary><p>Learn recurring manually typed note lines. Candidates stay in memory; only approved phrases are saved locally. Never approve sensitive or identifying text.</p><label class="include-option"><input type="checkbox" id="smartEnabled" checked> Learn recurring phrases this session</label><form id="smartForm" class="smart-form"><label for="smartText">Personal phrase</label><input type="text" id="smartText" maxlength="80" placeholder="e.g. Summary reviewed" required><label for="smartCategory">Category</label><select id="smartCategory"></select><button class="theme-btn" type="submit">Save personal phrase</button></form><div id="smartList" class="smart-list"></div><div class="smart-actions"><button class="theme-btn" id="smartReset" type="button">Reset session learning</button></div><p id="smartStatus" role="status" aria-live="polite"></p></details>
+<div class="button-row"><button id="copyBtn" class="copy-btn" type="button">Copy</button><button id="clearBtn" class="clear-btn" type="button">Clear</button></div></div>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -729,7 +743,7 @@ function fieldId(label){return "field_"+label.toLowerCase().replace(/[^a-z0-9]+/
 function saveUsage(){safeStorageSet("workflowpad.concept.phraseUsage",JSON.stringify(state.usage))}
 function showToast(message){const toast=document.getElementById("toast");toast.textContent=message;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2200)}
 function renderCaseFields(){const container=document.getElementById("taskFields");container.innerHTML="";CONFIG.taskFields.forEach(label=>{const input=document.createElement("input");input.type="text";input.id=fieldId(label);input.placeholder=label;container.appendChild(input)})}
-function allBlurbItems(){return [...new Set(CONFIG.blurbs.flatMap(group=>group.items))]}
+function allBlurbItems(){return [...new Set(phraseGroups().flatMap(group=>group.items))]}
 function getFavorites(){const used=Object.entries(state.usage).filter(([name])=>allBlurbItems().includes(name)).sort((a,b)=>b[1]-a[1]).map(([name])=>name);return [...new Set([...used,...CONFIG.starterFavorites])].slice(0,CONFIG.maxFavorites)}
 function renderFavorites(){const container=document.getElementById("favorites");const hint=document.getElementById("favoritesHint");container.innerHTML="";const favorites=getFavorites();hint.textContent=favorites.length?"Most Used updates based on your selections.":"Frequently selected phrases appear here.";favorites.forEach(text=>{const button=document.createElement("button");button.type="button";button.className="chip"+(state.selectedBlurbs.has(text)?" active":"");button.textContent=text;if(CONFIG.blurbTips&&CONFIG.blurbTips[text])button.dataset.tip=CONFIG.blurbTips[text];button.addEventListener("click",()=>toggleBlurb(text));container.appendChild(button)})}
 function renderFindings(expandMatches=false){
@@ -737,7 +751,7 @@ const query=document.getElementById("search").value.trim().toLowerCase();
 const container=document.getElementById("findings");
 const openCategories=new Set([...container.querySelectorAll("details[open]")].map(el=>el.dataset.category));
 container.innerHTML="";
-CONFIG.blurbs.forEach(group=>{
+phraseGroups().forEach(group=>{
 const matchingItems=group.items.filter(text=>text.toLowerCase().includes(query));
 if(!matchingItems.length)return;
 const groupDiv=document.createElement("details");
@@ -765,14 +779,14 @@ groupDiv.appendChild(chips);
 container.appendChild(groupDiv)
 })
 }
-function toggleBlurb(text){const notes=document.getElementById("notes");if(state.selectedBlurbs.has(text)){state.selectedBlurbs.delete(text);notes.value=notes.value.split("\n").filter(line=>line.trim()!==text).join("\n")}else{state.selectedBlurbs.add(text);state.usage[text]=(state.usage[text]||0)+1;saveUsage();if(notes.value.trim())notes.value+="\n";notes.value+=text}renderFavorites();renderFindings()}
+function toggleBlurb(text){const notes=document.getElementById("notes");const previous=notes.value;if(state.selectedBlurbs.has(text)){state.selectedBlurbs.delete(text);notes.value=notes.value.split("\n").filter(line=>line.trim()!==text).join("\n")}else{state.selectedBlurbs.add(text);state.usage[text]=(state.usage[text]||0)+1;saveUsage();if(notes.value.trim())notes.value+="\n";notes.value+=text}smartSync(previous,notes.value);renderFavorites();renderFindings()}
 function renderHashtags(){const container=document.getElementById("hashtags");container.innerHTML="";CONFIG.hashtags.forEach(group=>{const groupDiv=document.createElement("div");groupDiv.className="hashtag-group";const title=document.createElement("div");title.className="hashtag-group-title";title.textContent=group.group;groupDiv.appendChild(title);const grid=document.createElement("div");grid.className="hashtag-grid";group.items.forEach(tag=>{const row=document.createElement("div");row.className="tag-row";const input=document.createElement("input");input.type="checkbox";input.id="tag_"+tag.id;input.dataset.tagId=tag.id;input.addEventListener("change",tagChanged);const label=document.createElement("label");label.htmlFor=input.id;label.textContent="#"+tag.id;const info=document.createElement("span");info.className="info";info.textContent="i";info.dataset.tip=tag.tip||"";row.appendChild(input);row.appendChild(label);row.appendChild(info);grid.appendChild(row)});groupDiv.appendChild(grid);container.appendChild(groupDiv)})}
 function getTagConfig(id){for(const group of CONFIG.hashtags){const found=group.items.find(tag=>tag.id===id);if(found)return found}return null}
 function checkboxForTag(id){return document.querySelector(`input[data-tag-id="${id}"]`)}
 function tagChanged(){const checked=[...document.querySelectorAll("#hashtags input[type=checkbox]:checked")];checked.forEach(box=>{const config=getTagConfig(box.dataset.tagId);if(config&&Array.isArray(config.auto)){config.auto.forEach(autoId=>{const autoBox=checkboxForTag(autoId);if(autoBox)autoBox.checked=true})}});document.getElementById("tagCount").textContent=document.querySelectorAll("#hashtags input[type=checkbox]:checked").length}
-async function copyAll(){tagChanged();if(!document.getElementById("includeTaskInfo").checked){try{await navigator.clipboard.writeText(document.getElementById("notes").value.trim());showToast("Copied")}catch{showToast("Clipboard failed")}return}const output=[];CONFIG.taskFields.forEach(label=>{const input=document.getElementById(fieldId(label));if(input&&input.value.trim())output.push(`${label}: ${input.value.trim()}`)});const selectedTags=[...document.querySelectorAll("#hashtags input[type=checkbox]:checked")].map(box=>"#"+box.dataset.tagId);if(selectedTags.length){output.push("");output.push(selectedTags.join(" "))}const notes=document.getElementById("notes").value.trim();if(notes){output.push("");output.push(notes)}try{await navigator.clipboard.writeText(output.join("\n"));showToast("Copied")}catch{showToast("Clipboard failed")}}
+async function copyAll(){const snapshot=smartSnapshotSafe();tagChanged();if(!document.getElementById("includeTaskInfo").checked){try{await navigator.clipboard.writeText(document.getElementById("notes").value.trim());showToast("Copied");smartCopiedSafe(snapshot)}catch{showToast("Clipboard failed")}return}const output=[];CONFIG.taskFields.forEach(label=>{const input=document.getElementById(fieldId(label));if(input&&input.value.trim())output.push(`${label}: ${input.value.trim()}`)});const selectedTags=[...document.querySelectorAll("#hashtags input[type=checkbox]:checked")].map(box=>"#"+box.dataset.tagId);if(selectedTags.length){output.push("");output.push(selectedTags.join(" "))}const notes=document.getElementById("notes").value.trim();if(notes){output.push("");output.push(notes)}try{await navigator.clipboard.writeText(output.join("\n"));showToast("Copied");smartCopiedSafe(snapshot)}catch{showToast("Clipboard failed")}}
 function collapseAllSections(){document.querySelectorAll("details").forEach(section=>{section.open=false})}
-function clearAll(){document.getElementById("includeTaskInfo").checked=false;CONFIG.taskFields.forEach(label=>{const input=document.getElementById(fieldId(label));if(input)input.value=""});document.querySelectorAll("#hashtags input[type=checkbox]").forEach(box=>box.checked=false);document.getElementById("notes").value="";document.getElementById("search").value="";state.selectedBlurbs.clear();renderFavorites();renderFindings();tagChanged();collapseAllSections();showToast("Cleared")}
+function clearAll(){document.getElementById("includeTaskInfo").checked=false;CONFIG.taskFields.forEach(label=>{const input=document.getElementById(fieldId(label));if(input)input.value=""});document.querySelectorAll("#hashtags input[type=checkbox]").forEach(box=>box.checked=false);document.getElementById("notes").value="";document.getElementById("search").value="";state.selectedBlurbs.clear();renderFavorites();renderFindings();tagChanged();collapseAllSections();smartClear();showToast("Cleared")}
 
 function renderHotkeys(){const container=document.getElementById("hotkeys");if(!container)return;container.innerHTML=CONFIG.hotkeys.map(h=>h.key+" = "+h.value).join("<br>")}
 function normalizeHotkey(event){const parts=[];if(event.altKey)parts.push("Alt");if(event.ctrlKey)parts.push("Ctrl");if(event.shiftKey)parts.push("Shift");let key=event.key.length===1?event.key.toUpperCase():event.key;parts.push(key);return parts.join("+")}
@@ -791,7 +805,65 @@ function setupHotkeyMenu(){
   });
 }
 function setupTheme(){const saved=safeStorageGet("workflowpad.concept.theme",CONFIG.theme.default);if(saved==="light")document.body.classList.add("light");const themeBtn=document.getElementById("themeBtn");function updateButton(){themeBtn.textContent=document.body.classList.contains("light")?"Dark Mode":"Light Mode"}themeBtn.addEventListener("click",()=>{document.body.classList.toggle("light");safeStorageSet("workflowpad.concept.theme",document.body.classList.contains("light")?"light":"dark");updateButton()});updateButton()}
-function init(){setupTheme();renderCaseFields();renderFavorites();renderFindings();renderHashtags();renderHotkeys();setupHotkeys();setupHotkeyMenu();tagChanged();document.getElementById("search").addEventListener("input",()=>{const details=document.getElementById("findingsDetails");if(document.getElementById("search").value.trim()&&details)details.open=true;renderFindings(true)});document.getElementById("clearSearchBtn").addEventListener("click",()=>{document.getElementById("search").value="";const details=document.getElementById("findingsDetails");if(details)details.open=true;renderFindings(true)});document.getElementById("copyBtn").addEventListener("click",copyAll);document.getElementById("clearBtn").addEventListener("click",clearAll)}
+function init(){if(new URLSearchParams(location.search).get("view")==="floating")document.body.classList.add("floating-view");setupTheme();setupSmart();renderCaseFields();renderFavorites();renderFindings();renderHashtags();renderHotkeys();setupHotkeys();setupHotkeyMenu();tagChanged();document.getElementById("search").addEventListener("input",()=>{const details=document.getElementById("findingsDetails");if(document.getElementById("search").value.trim()&&details)details.open=true;renderFindings(true)});document.getElementById("clearSearchBtn").addEventListener("click",()=>{document.getElementById("search").value="";const details=document.getElementById("findingsDetails");if(details)details.open=true;renderFindings(true)});document.getElementById("copyBtn").addEventListener("click",copyAll);document.getElementById("clearBtn").addEventListener("click",clearAll)}
+
+const SMART_KEY="workflowpad.concept.personalPhrases.v1";
+const SMART_TIP="More information about this can be added to this tool tip";
+const smart={personal:[],counts:new Map(),ignored:new Set(),snoozed:new Set(),enabled:true,task:0,copied:false,value:"",mask:[],before:null,pending:null,warning:""};
+const norm=s=>s.trim().replace(/\s+/g," ").toLowerCase();
+const label=s=>s.trim().replace(/\s+/g," ");
+const eligible=s=>/^[A-Za-z]+(?: [A-Za-z]+){0,3}$/.test(s)&&s.length>=3&&s.length<=48;
+const valid=s=>typeof s==="string"&&s.length>=3&&s.length<=80&&!/[\x00-\x1f]/.test(s)&&!Object.prototype.hasOwnProperty.call(Object.prototype,s);
+const categoryValid=c=>CONFIG.blurbs.some(g=>g.category===c);
+function phraseGroups(){return CONFIG.blurbs.map(g=>({...g,items:[...g.items,...smart.personal.filter(p=>p.category===g.category).map(p=>p.text)].sort((a,b)=>a.localeCompare(b))}))}
+function known(s){return allBlurbItems().some(p=>norm(p)===norm(s))}
+function smartStatus(s){document.getElementById("smartStatus").textContent=[s,smart.warning].filter(Boolean).join(" ")}
+function smartLoad(){try{const rows=JSON.parse(localStorage.getItem(SMART_KEY)||"[]");if(!Array.isArray(rows))throw Error("Invalid saved phrases");for(const p of rows.slice(0,60)){if(!p||!valid(p.text)||!categoryValid(p.category)||known(p.text))continue;smart.personal.push({text:p.text,category:p.category});CONFIG.blurbTips[p.text]=SMART_TIP}}catch(e){smart.warning="Personal phrase storage is unavailable or unreadable; changes may last only this session."}}
+function smartSave(){try{localStorage.setItem(SMART_KEY,JSON.stringify(smart.personal));smart.warning=""}catch(e){smart.warning="Personal phrases could not be saved; changes last only this session."}}
+function smartSync(oldValue,newValue){
+ if(!smart.enabled||smart.value!==oldValue){smart.value=newValue;smart.mask=Array(newValue.length).fill(false);return}
+ let start=0,end=0;
+ while(start<oldValue.length&&start<newValue.length&&oldValue[start]===newValue[start])start++;
+ while(end<oldValue.length-start&&end<newValue.length-start&&oldValue[oldValue.length-1-end]===newValue[newValue.length-1-end])end++;
+ smart.mask=[...smart.mask.slice(0,start),...Array(newValue.length-start-end).fill(false),...(end?smart.mask.slice(-end):[])];smart.value=newValue;
+}
+function smartInput(before,newValue,inputType){
+ if(!smart.enabled||!before||before.value!==smart.value){smart.value=newValue;smart.mask=Array(newValue.length).fill(false);return}
+ const {value,start,end}=before,inserted=newValue.length-(value.length-(end-start));
+ if(inserted>=0&&newValue.slice(0,start)===value.slice(0,start)&&newValue.slice(start+inserted)===value.slice(end)){
+  const typed=["insertText","insertLineBreak","insertParagraph"].includes(inputType);
+  smart.mask=[...smart.mask.slice(0,start),...Array(inserted).fill(typed),...smart.mask.slice(end)];smart.value=newValue;
+ }else if(inputType==="deleteContentBackward"&&start===end&&start>0&&newValue===value.slice(0,start-1)+value.slice(start)){
+  smart.mask.splice(start-1,1);smart.value=newValue;
+ }else if(inputType==="deleteContentForward"&&start===end&&newValue===value.slice(0,start)+value.slice(start+1)){
+  smart.mask.splice(start,1);smart.value=newValue;
+ }else{smart.value=newValue;smart.mask=Array(newValue.length).fill(false)}
+}
+function smartSnapshot(){const value=document.getElementById("notes").value;if(value!==smart.value){smart.value=value;smart.mask=Array(value.length).fill(false)}return {task:smart.task,enabled:smart.enabled,value,mask:smart.mask.slice()}}
+function smartSnapshotSafe(){try{return smartSnapshot()}catch(e){return null}}
+function smartCandidates(s){const out=new Map();let offset=0;for(const line of s.value.split("\n")){const text=label(line);if(eligible(text)&&!known(text)&&Array.from(line).every((c,i)=>/\s/.test(c)||s.mask[offset+i]===true))out.set(norm(text),text);offset+=line.length+1}return out}
+function smartCopied(s){if(!s||s.task!==smart.task||smart.copied)return;smart.copied=true;if(!s.enabled||!smart.enabled)return;for(const [key,text] of smartCandidates(s)){if(smart.ignored.has(key)||(!smart.counts.has(key)&&smart.counts.size>=300))continue;smart.counts.set(key,{text,count:(smart.counts.get(key)?.count||0)+1})}smartSuggest()}
+function smartCopiedSafe(s){try{smartCopied(s)}catch(e){console.warn("Phrase learning unavailable",e)}}
+function smartSuggest(){const item=smart.enabled?[...smart.counts].find(([k,v])=>v.count>=5&&!smart.ignored.has(k)&&!smart.snoozed.has(k)&&!known(v.text)):null;smart.pending=item?item[0]:null;document.getElementById("smartSuggestion").hidden=!item;document.getElementById("smartCandidate").textContent=item?item[1].text:""}
+function smartClear(){smart.task++;smart.copied=false;smart.value="";smart.mask=[];smart.before=null;smart.snoozed.clear();smartSuggest()}
+function smartAdd(text,category){text=label(text);if(!valid(text)||!categoryValid(category))return "Enter a phrase of 3–80 characters and choose a category.";if(known(text))return "That phrase already exists.";if(smart.personal.length>=60)return "Personal phrase limit reached (60).";smart.personal.push({text,category});CONFIG.blurbTips[text]=SMART_TIP;smartSave();return ""}
+function smartRemove(text){smart.personal=smart.personal.filter(p=>p.text!==text);delete CONFIG.blurbTips[text];state.selectedBlurbs.delete(text);delete state.usage[text];saveUsage();smartSave();smart.ignored.add(norm(text))}
+function smartRender(){const list=document.getElementById("smartList");list.replaceChildren();for(const p of smart.personal){const row=document.createElement("div"),name=document.createElement("span"),b=document.createElement("button");name.textContent=p.text+" · "+p.category;b.type="button";b.className="theme-btn";b.textContent="Remove";b.addEventListener("click",()=>{smartRemove(p.text);smartRefresh();smartStatus("Removed. Existing notes are unchanged.")});row.append(name,b);list.appendChild(row)}}
+function smartRefresh(){smartRender();renderFavorites();renderFindings();smartSuggest()}
+function setupSmart(){
+ smartLoad();const notes=document.getElementById("notes"),select=document.getElementById("smartCategory"),field=document.getElementById("smartText");
+ notes.addEventListener("beforeinput",()=>{smart.before=smart.enabled?{value:notes.value,start:notes.selectionStart,end:notes.selectionEnd}:null});
+ notes.addEventListener("input",e=>{smartInput(smart.before,notes.value,e.inputType);smart.before=null});
+ for(const g of CONFIG.blurbs){const o=document.createElement("option");o.value=g.category;o.textContent=g.category;select.appendChild(o)}
+ document.getElementById("smartEnabled").addEventListener("change",e=>{smart.enabled=e.target.checked;smart.value=notes.value;smart.mask=Array(notes.value.length).fill(false);smart.before=null;smartSuggest()});
+ document.getElementById("smartForm").addEventListener("submit",e=>{e.preventDefault();const error=smartAdd(field.value,select.value);if(error){smartStatus(error);return}field.value="";smartRefresh();smartStatus("Personal phrase added.")});
+ document.getElementById("smartAccept").addEventListener("click",()=>{const item=smart.counts.get(smart.pending);if(!item)return;document.getElementById("smartPanel").open=true;field.value=item.text;field.focus()});
+ document.getElementById("smartLater").addEventListener("click",()=>{if(smart.pending)smart.snoozed.add(smart.pending);smartSuggest()});
+ document.getElementById("smartIgnore").addEventListener("click",()=>{if(smart.pending)smart.ignored.add(smart.pending);smartSuggest()});
+ document.getElementById("smartReset").addEventListener("click",()=>{smart.counts.clear();smart.ignored.clear();smart.snoozed.clear();smartSuggest();smartStatus("Session learning reset. Approved phrases retained.")});
+ smartRender();smartStatus("");
+}
+
 document.addEventListener("DOMContentLoaded",init);
 </script>
 </body>
